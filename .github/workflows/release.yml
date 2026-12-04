@@ -1,0 +1,233 @@
+name: Reusable Release
+
+on:
+  workflow_call:
+    inputs:
+      version:
+        description: Release version tag (e.g. v0.1.0)
+        required: true
+        type: string
+      crate_name:
+        description: Cargo package name (e.g. zerocgo-resvg)
+        required: true
+        type: string
+      lib_name:
+        description: Shared library stem name (e.g. zerocgo_resvg)
+        required: true
+        type: string
+      pkg_name:
+        description: Go package name (e.g. resvg)
+        required: true
+        type: string
+      ubuntu_apt_packages:
+        description: Optional space-separated apt packages for Linux builds
+        required: false
+        default: ""
+        type: string
+      use_zigbuild:
+        description: Use cargo-zigbuild on Linux for older glibc compatibility
+        required: false
+        default: true
+        type: boolean
+      glibc_version:
+        description: Target glibc version when use_zigbuild is enabled
+        required: false
+        default: "2.28"
+        type: string
+      build_std:
+        description: Build std with optimize_for_size via -Z build-std
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  validate:
+    name: Validate Tag
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check semver tag format and uniqueness
+        env:
+          TAG: ${{ inputs.version }}
+        run: |
+          if [[ ! "${TAG}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::Invalid version tag '${TAG}'. Expected vX.Y.Z."
+            exit 1
+          fi
+          if git rev-parse -q --verify "refs/tags/${TAG}" >/dev/null; then
+            echo "::error::Tag '${TAG}' already exists."
+            exit 1
+          fi
+
+  build:
+    name: Build (${{ matrix.goos }}/${{ matrix.goarch }})
+    needs: validate
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            target: x86_64-unknown-linux-gnu
+            goos: linux
+            goarch: amd64
+            file: lib${{ inputs.lib_name }}.so
+          - os: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-gnu
+            goos: linux
+            goarch: arm64
+            file: lib${{ inputs.lib_name }}.so
+          - os: macos-latest
+            target: x86_64-apple-darwin
+            goos: darwin
+            goarch: amd64
+            file: lib${{ inputs.lib_name }}.dylib
+          - os: macos-latest
+            target: aarch64-apple-darwin
+            goos: darwin
+            goarch: arm64
+            file: lib${{ inputs.lib_name }}.dylib
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            goos: windows
+            goarch: amd64
+            file: ${{ inputs.lib_name }}.dll
+          - os: windows-11-arm
+            target: aarch64-pc-windows-msvc
+            goos: windows
+            goarch: arm64
+            file: ${{ inputs.lib_name }}.dll
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Install Linux apt dependencies
+        if: matrix.goos == 'linux' && inputs.ubuntu_apt_packages != ''
+        run: sudo apt-get update && sudo apt-get install -y ${{ inputs.ubuntu_apt_packages }}
+
+      - uses: so1ve/workflows/setup-rust@v2
+        with:
+          toolchain: nightly
+          targets: ${{ matrix.target }}
+
+      - name: Install rust-src for size-optimized std
+        if: inputs.build_std
+        run: rustup component add rust-src
+
+      - name: Install zig and cargo-zigbuild
+        if: matrix.goos == 'linux' && inputs.use_zigbuild
+        shell: bash
+        run: |
+          pipx install ziglang || python3 -m pip install --user ziglang
+          cargo install --locked cargo-zigbuild
+
+      - name: Build cdylib
+        shell: bash
+        env:
+          BUILD_STD: ${{ inputs.build_std }}
+          USE_ZIGBUILD: ${{ inputs.use_zigbuild }}
+          GLIBC: ${{ inputs.glibc_version }}
+          GOOS: ${{ matrix.goos }}
+          TARGET: ${{ matrix.target }}
+          CRATE: ${{ inputs.crate_name }}
+        run: |
+          args=(--release -p "${CRATE}")
+          if [[ "${BUILD_STD}" == "true" ]]; then
+            args+=(-Z build-std=std,panic_unwind -Z build-std-features=optimize_for_size)
+          fi
+          if [[ "${GOOS}" == "linux" && "${USE_ZIGBUILD}" == "true" ]]; then
+            cargo zigbuild "${args[@]}" --target "${TARGET}.${GLIBC}"
+          else
+            cargo build "${args[@]}" --target "${TARGET}"
+          fi
+
+      - name: Stage compressed and raw libraries
+        shell: bash
+        run: |
+          mkdir -p "libs/${{ matrix.goos }}_${{ matrix.goarch }}" "raw-assets"
+          src="target/${{ matrix.target }}/release/${{ matrix.file }}"
+          gzip -9 -c "${src}" > "libs/${{ matrix.goos }}_${{ matrix.goarch }}/${{ matrix.file }}.gz"
+          cp "${src}" "raw-assets/${{ inputs.lib_name }}-${{ matrix.goos }}-${{ matrix.goarch }}-${{ matrix.file }}"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lib-${{ matrix.goos }}-${{ matrix.goarch }}
+          path: libs/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: raw-${{ matrix.goos }}-${{ matrix.goarch }}
+          path: raw-assets/
+
+  release:
+    name: Verify & Publish Go Embedded Tag
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install Linux apt dependencies
+        if: inputs.ubuntu_apt_packages != ''
+        run: sudo apt-get update && sudo apt-get install -y ${{ inputs.ubuntu_apt_packages }}
+
+      - uses: so1ve/workflows/setup-rust@v2
+        with:
+          toolchain: nightly
+
+      - uses: so1ve/workflows/setup-go@v2
+        with:
+          checkout: "false"
+          cache: false
+          go-version-file: go.mod
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: lib-*
+          path: libs
+          merge-multiple: true
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: raw-*
+          path: raw-assets
+          merge-multiple: true
+
+      - name: Generate embed files, format, test embedded load, and verify all 6 targets
+        shell: bash
+        env:
+          PKG: ${{ inputs.pkg_name }}
+        run: |
+          go install mvdan.cc/gofumpt@v0.12.0
+          cargo run --release -p codegen -- --embed-dir libs --embed-gzip
+          gofumpt -w "${PKG}_gen.go" "${PKG}_abi_test.go" ${PKG}_embed_*.go
+
+          # End-to-end test using ONLY the real embedded gzipped linux/amd64 library
+          # (SCARF_TEST_LIB intentionally unset!)
+          env -u SCARF_TEST_LIB CGO_ENABLED=0 go test -v -count=1 ./...
+
+          for spec in linux/amd64 linux/arm64 darwin/amd64 darwin/arm64 windows/amd64 windows/arm64; do
+            CGO_ENABLED=0 GOOS="${spec%/*}" GOARCH="${spec#*/}" go build ./...
+            CGO_ENABLED=0 GOOS="${spec%/*}" GOARCH="${spec#*/}" go build -tags scarf_noembed ./...
+          done
+
+      - name: Generate SHA256SUMS for raw native assets
+        shell: bash
+        run: |
+          (cd raw-assets && sha256sum * > SHA256SUMS.txt)
+
+      - name: Tag detached release commit and create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.version }}
+          PKG: ${{ inputs.pkg_name }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --detach
+          git add -f libs "${PKG}_embed_"*.go "${PKG}_gen.go" "${PKG}_abi_test.go"
+          git commit -m "release: ${TAG}"
+          git tag "${TAG}"
+          git push origin "refs/tags/${TAG}"
+          gh release create "${TAG}" raw-assets/* --title "${TAG}" --generate-notes
+          curl -fsSL "https://proxy.golang.org/github.com/${GITHUB_REPOSITORY}/@v/${TAG}.info" >/dev/null || true
