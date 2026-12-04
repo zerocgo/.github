@@ -203,8 +203,8 @@ jobs:
           gofumpt -w "${PKG}_gen.go" "${PKG}_abi_test.go" ${PKG}_embed_*.go
 
           # End-to-end test using ONLY the real embedded gzipped linux/amd64 library
-          # (SCARF_TEST_LIB intentionally unset!)
-          env -u SCARF_TEST_LIB CGO_ENABLED=0 go test -v -count=1 ./...
+          # (SCARF_TEST_LIB intentionally unset; SCARF_REQUIRE_EMBEDDED fails if skipped!)
+          env -u SCARF_TEST_LIB SCARF_REQUIRE_EMBEDDED=1 CGO_ENABLED=0 go test -v -count=1 ./...
 
           for spec in linux/amd64 linux/arm64 darwin/amd64 darwin/arm64 windows/amd64 windows/arm64; do
             CGO_ENABLED=0 GOOS="${spec%/*}" GOARCH="${spec#*/}" go build ./...
