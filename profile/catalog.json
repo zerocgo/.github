@@ -1,0 +1,140 @@
+{
+  "categories": [
+    "Graphics, UI & Desktop",
+    "Media & Documents",
+    "Search, Scripting, Parsing & Physics"
+  ],
+  "repos": {
+    "resvg": {
+      "category": "Graphics, UI & Desktop",
+      "summary": "SVG rendering",
+      "upstream": [
+        ["`resvg`", "https://github.com/linebender/resvg"]
+      ]
+    },
+    "lyon": {
+      "category": "Graphics, UI & Desktop",
+      "summary": "2D vector path tessellation",
+      "upstream": [
+        ["`lyon`", "https://github.com/nical/lyon"]
+      ]
+    },
+    "tiny-skia": {
+      "category": "Graphics, UI & Desktop",
+      "summary": "CPU 2D vector canvas",
+      "upstream": [
+        ["`tiny-skia`", "https://github.com/linebender/tiny-skia"]
+      ]
+    },
+    "taffy": {
+      "category": "Graphics, UI & Desktop",
+      "summary": "CSS Flexbox & Grid layout",
+      "upstream": [
+        ["`taffy`", "https://github.com/DioxusLabs/taffy"]
+      ]
+    },
+    "cosmic-text": {
+      "category": "Graphics, UI & Desktop",
+      "summary": "Rich text shaping, layout & glyph rasterization",
+      "upstream": [
+        ["`cosmic-text`", "https://github.com/pop-os/cosmic-text"]
+      ]
+    },
+    "rfd": {
+      "category": "Graphics, UI & Desktop",
+      "summary": "Native file & message dialogs",
+      "upstream": [
+        ["`rfd`", "https://github.com/PolyMeilex/rfd"]
+      ]
+    },
+    "arboard": {
+      "category": "Graphics, UI & Desktop",
+      "summary": "Cross-platform text, HTML, file & image clipboard",
+      "upstream": [
+        ["`arboard`", "https://github.com/1Password/arboard"]
+      ]
+    },
+    "image": {
+      "category": "Media & Documents",
+      "summary": "Multi-format image codec & SIMD resize",
+      "upstream": [
+        ["`image`", "https://github.com/image-rs/image"],
+        ["`fast_image_resize`", "https://github.com/Cykooz/fast_image_resize"]
+      ]
+    },
+    "rodio": {
+      "category": "Media & Documents",
+      "summary": "Audio decoding & native OS playback",
+      "upstream": [
+        ["`rodio`", "https://github.com/RustAudio/rodio"]
+      ]
+    },
+    "pdf": {
+      "category": "Media & Documents",
+      "summary": "Pure-Rust PDF inspection & rendering",
+      "upstream": [
+        ["`hayro`", "https://github.com/LaurenzV/hayro"]
+      ]
+    },
+    "av1": {
+      "category": "Media & Documents",
+      "summary": "AVIF/AV1 image encoding",
+      "upstream": [
+        ["`ravif`", "https://github.com/kornelski/cavif-rs"]
+      ]
+    },
+    "jxl": {
+      "category": "Media & Documents",
+      "summary": "JPEG XL decoding with ICC color management",
+      "upstream": [
+        ["`jxl-oxide`", "https://github.com/tirr-c/jxl-oxide"]
+      ]
+    },
+    "oxipng": {
+      "category": "Media & Documents",
+      "summary": "Lossless PNG optimization",
+      "upstream": [
+        ["`oxipng`", "https://github.com/oxipng/oxipng"]
+      ]
+    },
+    "tantivy": {
+      "category": "Search, Scripting, Parsing & Physics",
+      "summary": "Full-text BM25 search engine",
+      "upstream": [
+        ["`tantivy`", "https://github.com/quickwit-oss/tantivy"]
+      ]
+    },
+    "regex": {
+      "category": "Search, Scripting, Parsing & Physics",
+      "summary": "SIMD linear-time regex, lookaround regex & Aho-Corasick",
+      "upstream": [
+        ["`regex`", "https://github.com/rust-lang/regex"],
+        ["`fancy-regex`", "https://github.com/fancy-regex/fancy-regex"],
+        ["`aho-corasick`", "https://github.com/BurntSushi/aho-corasick"]
+      ]
+    },
+    "quickjs": {
+      "category": "Search, Scripting, Parsing & Physics",
+      "summary": "Embedded ES2023+ JavaScript runtime",
+      "upstream": [
+        ["`rquickjs`", "https://github.com/DelSkayn/rquickjs"],
+        ["QuickJS-NG", "https://github.com/quickjs-ng/quickjs"]
+      ],
+      "upstream_sep": " / "
+    },
+    "lol-html": {
+      "category": "Search, Scripting, Parsing & Physics",
+      "summary": "Streaming CSS-selector HTML rewriter",
+      "upstream": [
+        ["`lol-html`", "https://github.com/cloudflare/lol-html"]
+      ]
+    },
+    "rapier": {
+      "category": "Search, Scripting, Parsing & Physics",
+      "summary": "2D rigid-body physics engine",
+      "upstream": [
+        ["`rapier2d`", "https://github.com/dimforge/rapier"]
+      ]
+    }
+  }
+}
