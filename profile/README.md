@@ -28,7 +28,7 @@ Every package works with `CGO_ENABLED=0` across 64-bit `linux`, `darwin`, and `w
 - [`tantivy`](https://github.com/zerocgo/tantivy): Full-text BM25 search engine ([`tantivy`](https://github.com/quickwit-oss/tantivy))
 - [`regex`](https://github.com/zerocgo/regex): SIMD linear-time regex, lookaround regex, and Aho-Corasick ([`regex`](https://github.com/rust-lang/regex) + [`fancy-regex`](https://github.com/fancy-regex/fancy-regex) + [`aho-corasick`](https://github.com/BurntSushi/aho-corasick))
 - [`lol-html`](https://github.com/zerocgo/lol-html): Streaming CSS-selector HTML rewriter ([`lol-html`](https://github.com/cloudflare/lol-html))
-- [`tree-sitter`](https://github.com/zerocgo/tree-sitter): Incremental parsing, AST queries, and syntax highlighting for 39 languages ([`tree-sitter`](https://github.com/tree-sitter/tree-sitter))
+- [`tree-sitter`](https://github.com/zerocgo/tree-sitter): Incremental parsing, AST queries, and syntax highlighting ([`tree-sitter`](https://github.com/tree-sitter/tree-sitter))
 
 #### Scripting and Physics
 - [`quickjs`](https://github.com/zerocgo/quickjs): Embedded ES2023+ JavaScript runtime ([`rquickjs`](https://github.com/DelSkayn/rquickjs) / [QuickJS-NG](https://github.com/quickjs-ng/quickjs))
