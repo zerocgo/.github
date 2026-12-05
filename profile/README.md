@@ -1,6 +1,6 @@
 ### zerocgo
 
-Zero-`cgo` Go bindings for high-performance Rust and C libraries powered by [`scarf`](https://github.com/ekesti/scarf) and [`c0`](https://github.com/ekesti/c0).
+Zero-`cgo` Go bindings for high-performance native libraries powered by [`scarf`](https://github.com/ekesti/scarf) and [`c0`](https://github.com/ekesti/c0).
 
 Every package works with `CGO_ENABLED=0` across 64-bit `linux`, `darwin`, and `windows` (`amd64` and `arm64`) and ships gzip-compressed embedded binaries on release tags. `scarf`-based packages also support app-level deduplication via `scarf bundle` + `-tags scarf_noembed`.
 
