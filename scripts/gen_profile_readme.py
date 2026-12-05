@@ -64,12 +64,12 @@ def infer_upstream_from_readme(repo_name: str) -> list[list[str]]:
         return []
     text = base64.b64decode(payload["content"]).decode("utf-8", errors="replace")
     for line in text.splitlines():
-        if "powered by" in line and "scarf" in line:
-            before_scarf = line.split("powered by", 1)[0]
+        if "powered by" in line and ("scarf" in line or "c0" in line):
+            before_powered = line.split("powered by", 1)[0]
             links = [
                 [label, url]
-                for label, url in LINK_RE.findall(before_scarf)
-                if "github.com/ekesti/scarf" not in url
+                for label, url in LINK_RE.findall(before_powered)
+                if "github.com/ekesti/scarf" not in url and "github.com/ekesti/c0" not in url
             ]
             if links:
                 return links
@@ -80,7 +80,7 @@ def clean_description(desc: str | None) -> str:
     if not desc:
         return "Zero-cgo Go bindings"
     s = desc.strip()
-    s = re.sub(r"\s+powered by scarf\.?$", "", s, flags=re.IGNORECASE)
+    s = re.sub(r"\s+powered by (?:scarf|c0)\.?$", "", s, flags=re.IGNORECASE)
     s = re.sub(r"^Zero-cgo Go bindings for\s+", "", s, flags=re.IGNORECASE)
     return s.rstrip(".") or "Zero-cgo Go bindings"
 

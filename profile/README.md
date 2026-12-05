@@ -1,8 +1,8 @@
 ### zerocgo
 
-Zero-`cgo` Go bindings for high-performance Rust libraries powered by [`scarf`](https://github.com/ekesti/scarf) and [`c0`](https://github.com/ekesti/c0).
+Zero-`cgo` Go bindings for high-performance Rust and C libraries powered by [`scarf`](https://github.com/ekesti/scarf) and [`c0`](https://github.com/ekesti/c0).
 
-Every package works with `CGO_ENABLED=0` across 64-bit `linux`, `darwin`, and `windows` (`amd64` and `arm64`), ships gzip-compressed embedded binaries on release tags, and supports app-level deduplication via `scarf bundle` + `-tags scarf_noembed`.
+Every package works with `CGO_ENABLED=0` across 64-bit `linux`, `darwin`, and `windows` (`amd64` and `arm64`) and ships gzip-compressed embedded binaries on release tags. `scarf`-based packages also support app-level deduplication via `scarf bundle` + `-tags scarf_noembed`.
 
 <!-- ZEROCGO_REPOS:START -->
 #### 2D Graphics and Layout
@@ -28,6 +28,7 @@ Every package works with `CGO_ENABLED=0` across 64-bit `linux`, `darwin`, and `w
 - [`tantivy`](https://github.com/zerocgo/tantivy): Full-text BM25 search engine ([`tantivy`](https://github.com/quickwit-oss/tantivy))
 - [`regex`](https://github.com/zerocgo/regex): SIMD linear-time regex, lookaround regex, and Aho-Corasick ([`regex`](https://github.com/rust-lang/regex) + [`fancy-regex`](https://github.com/fancy-regex/fancy-regex) + [`aho-corasick`](https://github.com/BurntSushi/aho-corasick))
 - [`lol-html`](https://github.com/zerocgo/lol-html): Streaming CSS-selector HTML rewriter ([`lol-html`](https://github.com/cloudflare/lol-html))
+- [`tree-sitter`](https://github.com/zerocgo/tree-sitter): Incremental parsing, AST queries, and syntax highlighting for 39 languages ([`tree-sitter`](https://github.com/tree-sitter/tree-sitter))
 
 #### Scripting and Physics
 - [`quickjs`](https://github.com/zerocgo/quickjs): Embedded ES2023+ JavaScript runtime ([`rquickjs`](https://github.com/DelSkayn/rquickjs) / [QuickJS-NG](https://github.com/quickjs-ng/quickjs))
